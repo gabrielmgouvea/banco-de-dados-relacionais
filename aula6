@@ -1,0 +1,66 @@
+-- Criação de tabela que define
+-- id, nome e email
+CREATE TABLE Clientes(
+	id SERIAL PRIMARY KEY,
+	nome VARCHAR(100) NOT NULL,
+	email VARCHAR(100) NOT NULL
+);
+
+-- Criação da tabela de pedidos que define
+-- id, id do cliente, data do pedido e valor
+CREATE TABLE Pedidos(
+	id SERIAL PRIMARY KEY,
+	cliente_id INT REFERENCES clientes(id),
+	data_pedido DATE NOT NULL,
+	valor DECIMAL(10,2) NOT NULL
+);
+
+CREATE TABLE new_client AS
+	SELECT * FROM clientes;
+	-- dizendo como essa tabela deve ser populada e estruturada
+
+INSERT INTO Clientes(nome, email, telefone) VALUES
+	('Zé da Manga', 'zedamanga@gmail.com', '(21) 982258298'),
+	('João da Silva', 'joaodasilva@gmail.com', '(21) 987412583');
+
+-- Qual é o procedimento(ALTER TABLE)
+-- Indicar qual tabela(Clientes)
+-- Indicar o tipo de alteração(ADD COLUMN)
+ALTER TABLE Clientes ADD COLUMN telefone VARCHAR(20)
+
+INSERT INTO Clientes(nome, email)
+SELECT 
+	LEFT(md5(random()::text), 10) AS nome,
+	LEFT(md5(random()::text), 10) || '@gmail.com' AS email
+FROM generate_series(1, 100);
+
+INSERT INTO Pedidos(cliente_id, data_pedido, valor)
+
+SELECT
+	id AS cliente_id,
+	current_date - (random() * 365)::int AS data_pedido,
+	(random()*100)::decimal(10, 2) AS valor
+FROM clientes
+ORDER BY random()
+LIMIT 100;
+
+DROP TABLE Clientes CASCADE;
+
+-- Não aceita condições e deleta tudo de uma vez só
+TRUNCATE TABLE Clientes;
+
+-- Aceita condiçoes e é mais lento
+DELETE FROM Clientes;
+	WHERE nome = 'Zé da Manga';
+
+UPDATE Clientes SET email = 'joaonovo@gmail.com' WHERE id = 1
+
+SELECT * FROM clientes;
+
+SELECT * FROM new_client;
+
+SELECT clientes.nome, pedidos.valor
+	From Clientes
+		JOIN Pedidos ON clientes.id = pedidos.cliente_id;
+
+SELECT nome, email FROM Clientes WHERE email LIKE '%mail.com';
